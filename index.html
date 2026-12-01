@@ -1,0 +1,28 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EPS-TOPIK Buku 1</title><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg">
+<style>:root{--b:#fff;--t:#1a1a1a;--m:#666;--l:#ddd;--a:#1f6feb;--c:#f4f6fa}@media(prefers-color-scheme:dark){:root{--b:#111;--t:#eee;--m:#999;--l:#333;--a:#5b9bff;--c:#1b1d22}}
+*{box-sizing:border-box}body{margin:0;background:var(--b);color:var(--t);font:16px system-ui,sans-serif;padding-bottom:64px}
+header{position:sticky;top:0;background:var(--b);border-bottom:1px solid var(--l);padding:12px 14px;font-weight:600;display:flex;gap:10px;align-items:center;z-index:5}
+button{font:inherit;color:var(--t);background:var(--c);border:1px solid var(--l);border-radius:10px;padding:8px 12px}button.on{background:var(--a);color:#fff;border-color:var(--a)}
+.r{padding:12px 14px;border-bottom:1px solid var(--l);display:flex;gap:10px;justify-content:space-between;align-items:center}.r small{color:var(--m);display:block}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--b);border-top:1px solid var(--l)}nav button{flex:1;border:0;border-radius:0;background:none;padding:14px}nav .on{color:var(--a);background:none;font-weight:700}
+.bar{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px}input,select{font:inherit;padding:9px;border:1px solid var(--l);border-radius:10px;background:var(--c);color:var(--t);max-width:100%}
+.v{overflow:auto;text-align:center}.v img{width:100%;display:block}.v.z img{width:200%;max-width:none}.h{filter:blur(6px)}.d{opacity:.45}</style></head><body>
+<header id="H"></header><main id="M"></main><nav><button id="n1" onclick="home()">Unit</button><button id="n2" onclick="words()">Kosakata</button></nav>
+<script src="data.js"></script><script>
+const $=s=>document.getElementById(s),P=n=>String(n).padStart(3,'0');let L={};try{L=JSON.parse(localStorage.getItem('k')||'{}')}catch(e){}
+const sv=()=>{try{localStorage.setItem('k',JSON.stringify(L))}catch(e){}},au=new Audio();
+function play(n){au.src='a/t'+P(n)+'.mp3';au.play()}
+function nav(k){$('n1').className=k==1?'on':'';$('n2').className=k==2?'on':''}
+function home(){nav(1);$('H').textContent='EPS-TOPIK 한국어 · Buku 1';$('M').innerHTML=D.u.map((u,i)=>`<div class="r" onclick="unit(${i})"><div>${i?i+'. ':''}${u[0]}<small>${u[1]}</small></div><span>›</span></div>`).join('')}
+let cu=0,cp=0;
+function unit(i,p){nav(1);cu=i;const u=D.u[i];cp=p||u[2];
+$('H').innerHTML=`<button onclick="home()">‹</button><span>${i?i+'. ':''}${u[0]}</span>`;
+let tr=u[4].map(x=>`<button onclick="play(${x[1]})">▶ ${x[0]}</button>`).join('');
+$('M').innerHTML=`<div class="bar">${tr}</div><div class="bar"><button onclick="pg(-1)">‹</button><b id="pn"></b><button onclick="pg(1)">›</button><button onclick="document.getElementById('V').classList.toggle('z')">🔍</button><button onclick="au.pause()">■</button></div><div class="v" id="V"><img id="im"></div>`;pg(0)}
+function pg(d){const u=D.u[cu];cp=Math.min(u[3],Math.max(u[2],cp+d));$('pn').textContent=`Hal. ${cp}`;$('im').src='p/q-'+P(cp)+'.jpg';scrollTo(0,0)}
+function words(){nav(2);$('H').textContent='Kosakata';
+$('M').innerHTML=`<div class="bar"><input id="q" placeholder="Cari..." oninput="wl()"><select id="su" onchange="wl()"><option value="-1">Semua unit</option>${D.u.map((u,i)=>`<option value="${i}">${i?i+'. ':''}${u[0]}</option>`).join('')}</select><label><input type="checkbox" id="hd" onchange="wl()"> sembunyikan arti</label><label><input type="checkbox" id="nk" onchange="wl()"> belum hafal</label></div><div id="W"></div>`;wl()}
+function wl(){const q=$('q').value.toLowerCase(),u=+$('su').value,hd=$('hd').checked,nk=$('nk').checked;
+$('W').innerHTML=D.w.map((w,i)=>[w,i]).filter(([w,i])=>(u<0||w[3]==u)&&(!q||(w[0]+w[1]).toLowerCase().includes(q))&&(!nk||!L[i])).slice(0,400).map(([w,i])=>`<div class="r ${L[i]?'d':''}"><div onclick="this.querySelector('small').classList.remove('h')"><b>${w[0]}</b><small class="${hd?'h':''}">${w[1]}</small></div><span><button onclick="unit(${w[3]},${w[2]})">📖 ${w[2]}</button> <button onclick="L[${i}]=L[${i}]?0:1;sv();wl()">${L[i]?'✓':'○'}</button></span></div>`).join('')||'<div class="r">Tidak ada hasil</div>'}
+home();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})
+</script></body></html>
